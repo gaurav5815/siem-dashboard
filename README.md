@@ -1,245 +1,192 @@
-````markdown
-# ███████╗██╗███████╗███╗   ███╗
-# ██╔════╝██║██╔════╝████╗ ████║
-# ███████╗██║█████╗  ██╔████╔██║
-# ╚════██║██║██╔══╝  ██║╚██╔╝██║
-# ███████║██║███████╗██║ ╚═╝ ██║
-# ╚══════╝╚═╝╚══════╝╚═╝     ╚═╝
+# 🛡️ ThreatScope: Advanced SIEM & Threat Intelligence Platform
 
-# 🚨 SIEM Dashboard (Security Information & Event Management)
-
-> Full-stack **SIEM Dashboard** with real-time log ingestion, correlation engine, and MITRE ATT&CK-based attack simulation.
+> **A professional-grade, full-stack Security Information and Event Management (SIEM) dashboard designed for real-time threat detection, automated incident response, and MITRE ATT&CK-based attack simulations.**
 
 ---
 
-## 📌 Project Overview
+## 📖 Project Overview
 
-This project is a **real-time cybersecurity monitoring platform** that simulates enterprise-grade SIEM capabilities. It collects logs, correlates events, detects suspicious behavior, and visualizes security threats using modern web technologies.
+**ThreatScope** is a high-performance cybersecurity monitoring platform that bridges the gap between raw log data and actionable threat intelligence. Built with a modern, high-concurrency architecture, it enables security teams to ingest millions of events, correlate them using sophisticated rules, and visualize complex attack patterns in real-time.
 
----
-
-## ⚡ Features
-
-### 🔍 Real-Time Log Processing
-- Continuous log ingestion system
-- Event parsing and normalization
-- High-speed processing using Redis Streams
-
-### 🧠 Correlation Engine
-Supports 3 types of rules:
-- **Threshold Rules** → Trigger alerts after N events
-- **Sequence Rules** → Detect ordered attack patterns
-- **Aggregation Rules** → Combine multiple events into a single alert
+Whether you are simulating a state-sponsored APT via the **Attack Simulation Engine** or monitoring live traffic through the **Global Event Stream**, ThreatScope provides the visibility and automation required for modern SOC operations.
 
 ---
 
-### 🎯 Attack Simulation Engine
-Simulates real-world attacks mapped to **MITRE ATT&CK Framework**:
-- Brute Force Attack
-- DNS Tunneling (Data Exfiltration)
-- Phishing Attack → Command & Control (C2)
-- Privilege Escalation + Persistence
+## ✨ Key Features
+
+### 🔍 Real-Time Log Ingestion & Normalization
+*   **Multi-Source Support**: Built-in normalizers for Firewalls, IDS/IPS, Authentication logs, Endpoint activity, DNS, and Web Proxies.
+*   **High-Speed Pipeline**: Utilizes **Redis Streams** for ultra-low latency event distribution.
+*   **Automatic Severity Classification**: Intelligent regex-based engine that classifies events from `Info` to `Critical` on arrival.
+
+### 🧠 Advanced Correlation Engine
+Detect complex attack patterns using three distinct rule types:
+*   **Threshold Rules**: Detect volumetric anomalies (e.g., Brute Force).
+*   **Sequence Rules**: Identify multi-stage attack chains (e.g., Recon → Exploit → C2).
+*   **Aggregation Rules**: Track cardinality spikes (e.g., Port Scanning across multiple IPs).
+*   **MITRE ATT&CK Mapping**: Every rule is mapped to specific tactics and techniques for context-rich alerting.
+
+### 🎯 Automated Attack Simulation
+*   **Playbook Execution**: Run realistic attack scenarios including **Phishing with C2**, **Lateral Movement**, and **Data Exfiltration**.
+*   **Scenario Runner**: Safely simulate adversary behavior to test your detection rules and incident response playbooks.
+
+### 📊 Professional Security Dashboard
+*   **Live Event Feed**: Sub-second updates via Server-Sent Events (SSE).
+*   **Visual Analytics**: Severity distribution, attack timelines, and top-attacker tracking.
+*   **Alert Lifecycle Management**: Full workflow for acknowledging, investigating, and resolving incidents.
 
 ---
 
-### 📊 Dashboard & Visualization
-- Live event feed (Server-Sent Events)
-- Severity distribution charts
-- Timeline-based attack visualization
-- Top attacker IP tracking
+## 🏗️ System Architecture
+
+ThreatScope is designed as a modular, decoupled system to ensure scalability and reliability.
+
+### High-Level Data Flow
+
+```mermaid
+graph TD
+    A[Log Sources / Attack Sim] -->|HTTP POST| B[Flask API]
+    B --> C{Normalizer & Classifier}
+    C -->|Store| D[(MongoDB)]
+    C -->|Publish| E[Redis Streams]
+    
+    E --> F[Correlation Engine]
+    E --> G[SSE Stream Service]
+    
+    F -->|Match| H{Rule Engine}
+    H -->|Fire Alert| I[(MongoDB)]
+    H -->|Alert Stream| J[Redis Streams]
+    
+    J --> K[SSE Alert Service]
+    G --> L[React Dashboard]
+    K --> L[React Dashboard]
+```
+
+### Component Breakdown
+
+| Layer | Responsibility | Technology |
+| :--- | :--- | :--- |
+| **Frontend** | Real-time visualization & UI State | React 19, TypeScript, Zustand, TanStack Query |
+| **Backend** | API, Business Logic & Orchestration | Flask, Pydantic, Gunicorn |
+| **Processing** | Log Normalization & Correlation | Python Threading, Redis Streams |
+| **Data Store** | Persistent Document Storage | MongoDB 8.0 (MongoEngine) |
+| **Caching/Bus** | Real-time Pub/Sub & Rate Limiting | Redis 7 |
+| **Proxy** | TLS, Rate Limiting & SSE Passthrough | Nginx |
 
 ---
 
-### 🧾 Log Viewer
-- Paginated log system
-- Filter by:
-  - Severity
-  - Source IP
-  - Event type
-- Real-time updates
+## 💻 Tech Stack
+
+### Backend (The Brain)
+*   **Flask**: Lightweight web framework using the Application Factory pattern for testability.
+*   **Pydantic**: Strict data validation for all incoming and outgoing payloads.
+*   **Redis Streams**: A high-performance message bus for decoupling ingestion from processing.
+*   **MongoEngine**: Advanced ODM for MongoDB, providing structured access to semi-structured log data.
+*   **Argon2id**: State-of-the-art password hashing with timing-attack protection.
+
+### Frontend (The Eyes)
+*   **React 19**: Latest React features for a smooth, responsive UI.
+*   **visx**: Low-level visualization primitives for high-performance security charts.
+*   **Tailwind CSS**: Utility-first styling for a sleek, dark-themed SaaS aesthetic.
+*   **Zustand**: Minimalist state management for real-time log buffers.
 
 ---
 
-### 🚨 Alert Management System
-Full alert lifecycle:
-- Acknowledge
-- Investigate
-- Resolve
-- Mark as False Positive
+## 🧠 Core Engines
+
+### 1. The Correlation Engine
+The heart of ThreatScope is a multi-threaded daemon that consumes logs from Redis and evaluates them against a rule registry.
+*   **Sliding Window Analysis**: Maintains in-memory state for time-bounded event correlation.
+*   **Cooldown Management**: Prevents alert fatigue by suppressing duplicate alerts for the same group (e.g., Source IP).
+*   **Rule Caching**: Optimized MongoDB access with intelligent TTL-based caching.
+
+### 2. The Normalization Engine
+Uses a **Registry Pattern** to transform diverse log formats into a unified schema:
+```python
+@_register(SourceType.FIREWALL)
+def _normalize_firewall(data: dict) -> dict:
+    return {
+        "action": data.get("action"),
+        "protocol": data.get("protocol"),
+        "bytes_sent": data.get("bytes_sent", 0),
+    }
+```
+
+### 3. Scenario Runner
+Simulates multi-stage attacks by replaying YAML-defined playbooks. It ensures that your SIEM is effective against:
+*   **Initial Access** (Phishing)
+*   **Execution** (Malicious PowerShell)
+*   **Exfiltration** (DNS Tunneling)
 
 ---
 
-### 👥 User Management
-- Role-Based Access Control (RBAC)
-  - Admin
-  - Analyst
-- Authentication using JWT
-- Secure password hashing (Argon2)
+## 🔐 Security Architecture
+
+ThreatScope implements a **Defense-in-Depth** strategy:
+1.  **Nginx Layer**: Rate limiting (3r/s for auth), request size limits, and security headers (CSP, HSTS).
+2.  **API Layer**: JWT-based authentication, Role-Based Access Control (RBAC), and constant-time password verification.
+3.  **Application Layer**: Input sanitization via Pydantic and safe MongoDB query construction via MongoEngine.
 
 ---
 
-## 🏗️ Tech Stack
+## 🚀 Getting Started
 
-### Backend
-- Flask
-- MongoEngine
-- Redis Streams
-- Pydantic
-- JWT Authentication
-- Gunicorn
+### Prerequisites
+*   [Docker](https://www.docker.com/) & [Docker Compose](https://docs.docker.com/compose/)
+*   [Just](https://github.com/casey/just) (optional, but recommended)
 
-### Frontend
-- React 19
-- TypeScript
-- Vite
-- TanStack Query
-- Zustand
-- visx (charts)
-- SCSS Modules
-
-### Database
-- MongoDB
-- Redis
-
-### DevOps
-- Docker & Docker Compose
-- Just (command runner)
-
----
-
-## 🚀 Quick Start
-
-### 1. Clone the Repository
-```bash
-git clone https://github.com/your-username/siem-dashboard.git
-cd siem-dashboard
-````
-
----
-
-### 2. Setup Environment Variables
-
+### 1. Initialize the Environment
 ```bash
 cp .env.example .env
 ```
 
----
-
-### 3. Run with Docker
-
+### 2. Launch the Platform
 ```bash
+# Using Just
+just up
+
+# Using Docker Compose
 docker compose up -d --build
 ```
 
----
-
-### 4. Open in Browser
-
-```
-http://localhost:8431
-```
+### 3. Access the Dashboard
+*   **URL**: `http://localhost:8431`
+*   **Default Credentials**: Check `.env` (Admin/Password)
 
 ---
 
 ## 📂 Project Structure
 
-```
-siem-dashboard/
-│
-├── backend/          # Flask backend
-├── frontend/         # React frontend
-├── conf/             # Configuration files
-├── assets/           # Images and UI assets
-├── learn/            # Learning modules
-├── docker-compose.yml
-├── dev.compose.yml
-└── README.md
-```
-
----
-
-## 📘 Learning Modules
-
-This project includes guided learning:
-
-| Module              | Description                |
-| ------------------- | -------------------------- |
-| 00 - Overview       | Setup and prerequisites    |
-| 01 - Concepts       | Cybersecurity fundamentals |
-| 02 - Architecture   | System design              |
-| 03 - Implementation | Code walkthrough           |
-| 04 - Challenges     | Advanced exercises         |
-
----
-
-## 🔐 Security Concepts Covered
-
-* SIEM Architecture
-* Log Correlation
-* Threat Detection
-* MITRE ATT&CK Mapping
-* Event Aggregation
-* Real-Time Monitoring
-* Incident Response Workflow
-
----
-
-## 🎯 Use Cases
-
-* Cybersecurity learning platform
-* SOC (Security Operations Center) simulation
-* Academic project (B.Tech / M.Tech)
-* Portfolio project for placements
-* Threat detection system prototype
-
----
-
-## ⚙️ Useful Commands
-
-If using `just`:
-
-```bash
-just
-```
-
-Install `just`:
-
-```bash
-curl -sSf https://just.systems/install.sh | bash -s -- --to ~/.local/bin
+```text
+threatscope/
+├── backend/            # Flask Application
+│   ├── app/
+│   │   ├── controllers/# Business logic
+│   │   ├── core/       # Auth, decorators, streaming
+│   │   ├── engine/     # Correlation & Normalization
+│   │   ├── models/     # MongoDB Documents
+│   │   └── routes/     # API Endpoints
+├── frontend/           # React Application
+│   ├── src/
+│   │   ├── api/        # Hooks & API client
+│   │   ├── components/ # Atomic UI components
+│   │   └── core/       # Stores & Types
+├── conf/               # Nginx & System configs
+├── docker-compose.yml  # Production deployment
+└── dev.compose.yml     # Development setup
 ```
 
 ---
-## 📜 License
 
-Licensed under **AGPL v3.0**
+## 📜 License & Acknowledgments
 
----
+Distributed under the **AGPL v3.0 License**.
 
-## ⭐ Future Enhancements
-
-* AI-based anomaly detection
-* Integration with real threat feeds
-* Webhook integrations (Slack, Email alerts)
-* Advanced threat hunting queries
-* Kubernetes deployment
+**Author**: [Your Name/Handle]
+*Focusing on building high-performance, open-source security tools.*
 
 ---
 
-## 🤝 Contributing
-
-Contributions are welcome! Feel free to fork and submit PRs.
-
----
-
-## 💡 Final Note
-
-This project demonstrates **real-world cybersecurity engineering skills**, combining backend systems, frontend visualization, and threat intelligence concepts into a single platform.
-
-
-## 👨‍💻 Author
-
-**Gaurav Kumar**  
-B.Tech Cybersecurity Student  
-NIIT University  
-
----
+<div align="center">
+  <sub>Built with ❤️ for the Cybersecurity Community</sub>
+</div>
