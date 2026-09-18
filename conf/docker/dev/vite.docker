@@ -3,13 +3,11 @@
 
 FROM node:24-alpine
 
-RUN corepack enable && corepack prepare pnpm@latest --activate
-
 WORKDIR /app
 
 ENV CI=true
 
 EXPOSE 5173
 
-CMD ["sh", "-c", "pnpm install && pnpm dev --host 0.0.0.0"]
+CMD ["sh", "-c", "npm install && npm run dev -- --host 0.0.0.0"]
 
